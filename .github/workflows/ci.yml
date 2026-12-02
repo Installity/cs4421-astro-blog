@@ -129,20 +129,20 @@ jobs:
           test "$(docker inspect --format '{{.State.ExitCode}}' my-blog)" = "0"
 
       - name: Authenticate to AWS
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_AWS_DEPLOYMENTS == 'true'
         uses: aws-actions/configure-aws-credentials@v6.3.0
         with:
           role-to-assume: ${{ vars.AWS_ECR_ROLE_ARN || 'arn:aws:iam::873716897321:role/GitHubActionsAstroECR' }}
           aws-region: ${{ env.AWS_REGION }}
 
       - name: Log in to ECR
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_AWS_DEPLOYMENTS == 'true'
         id: ecr
         uses: aws-actions/amazon-ecr-login@v2
 
       - name: Tag and push tested image
         id: publish
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_AWS_DEPLOYMENTS == 'true'
         env:
           ECR_REGISTRY: ${{ steps.ecr.outputs.registry }}
         run: |
@@ -163,7 +163,7 @@ jobs:
   deploy-ecs:
     name: Deploy and verify ECS site
     needs: container
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.ENABLE_AWS_DEPLOYMENTS == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

@@ -68,3 +68,11 @@ classmate approves, observe the allowed state. Do not perform a failing merge to
 test a gate or bypass protection for rollback exercises. Record the student's
 review/CI evidence and keep #77 open until application and merge-gate behavior
 have both been verified.
+
+## Continuous integration after AWS retirement
+
+The GitHub workflow `ci.yml` was disabled manually after the historical AWS release. The active `Playwright Tests` workflow runs on `main` and its pull requests and reports the `test` check.
+
+The project validation and local container smoke jobs can run after an administrator re-enables `Continuous Integration`. AWS authentication, image publishing and ECS deployment require a `main` push and the repository variable `ENABLE_AWS_DEPLOYMENTS=true`. Leave that variable unset while the former ECS service is retired. The standalone AWS static deployment workflow has its own setting.
+
+Before requiring `Validate project` and `Build, test, and publish container`, verify both report results on a new feature PR. With AWS deployment disabled, verify the job shows the AWS steps and deployment as skipped while local validation and the container health and shutdown checks run.
